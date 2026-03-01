@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Assignment Cover Generator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+<style>
+
+body{
+font-family:Poppins;
+margin:0;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+text-align:center;
+}
+
+/* HEADER */
+.top{
+background:black;
+color:white;
+padding:15px;
+font-size:24px;
+font-weight:bold;
+}
+
+/* CONTACT */
+.contact{
+margin:15px;
+padding:12px 25px;
+background:#ff0066;
+border:none;
+border-radius:30px;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* PANEL */
+.panel{
+background:white;
+margin:20px auto;
+padding:20px;
+width:90%;
+max-width:900px;
+border-radius:15px;
+box-shadow:0 0 20px rgba(0,0,0,.4);
+}
+
+.wrapper{
+display:flex;
+justify-content:center;
+}
+
+.barcode-side{
+width:100px;
+display:flex;
+align-items:center;
+}
+
+.barcode-box{
+transform:rotate(-90deg);
+border:2px solid black;
+padding:10px;
+background:white;
+}
+
+#cover{
+width:794px;
+height:1123px;
+background:white;
+padding:40px;
+position:relative;
+box-shadow:0 0 25px black;
+}
+
+.logo{
+width:140px;
+height:140px;
+border-radius:50%;
+border:5px solid purple;
+object-fit:cover;
+display:block;
+margin:auto;
+}
+
+.uni{text-align:center;margin-top:15px;}
+
+.box{
+margin-top:50px;
+border:3px solid black;
+padding:30px;
+font-size:18px;
+text-align:left;
+}
+
+.footer{
+position:absolute;
+bottom:20px;
+width:100%;
+font-size:12px;
+font-weight:bold;
+}
+
+button{
+padding:12px 25px;
+margin:10px;
+border:none;
+border-radius:25px;
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+.generate{background:#ff9800;}
+.pdf{background:green;}
+
+</style>
+</head>
+
+<body>
+
+<div class="top">
+THIS WEBSITE IS DEVELOPED BY - MD FAHAD HOSSAIN
+</div>
+
+<a href="https://www.instagram.com/mdfahadhossain006?igsh=ZzhhbzljaXVxcmFw" target="_blank">
+<button class="contact">CONTACT WITH DEVELOPER</button>
+</a>
+
+<div class="panel">
+
+<select id="type">
+<option>UNIVERSITY</option>
+<option>COLLEGE</option>
+</select><br><br>
+
+Institution Name:
+<input id="inst"><br>
+
+Student Name:
+<input id="studentInput"><br>
+
+Roll:
+<input id="rollInput"><br>
+
+ID:
+<input id="idInput"><br>
+
+Subject:
+<input id="subInput"><br><br>
+
+Background:
+<input type="color" id="bgcolor">
+
+Text Color:
+<input type="color" id="txtcolor">
+
+<br><br>
+
+Upload Logo:
+<input type="file" onchange="loadLogo(event)">
+
+<br><br>
+
+<button class="generate" onclick="generateCover()">
+GENERATE COVER
+</button>
+
+</div>
+
+<div class="wrapper">
+
+<div class="barcode-side">
+<div class="barcode-box">
+<svg id="barcode"></svg>
+</div>
+</div>
+
+<div id="cover">
+
+<img id="logo" class="logo">
+
+<div class="uni">
+<h1 id="instType"></h1>
+<h2 id="instName"></h2>
+</div>
+
+<div class="box">
+
+<p><b>NAME :</b> <span id="studentName"></span></p>
+<p><b>ROLL :</b> <span id="rollShow"></span></p>
+<p><b>ID :</b> <span id="idShow"></span></p>
+<p><b>SUBJECT :</b> <span id="subShow"></span></p>
+
+</div>
+
+<div class="footer">
+THIS PAGE IS CREATED BY - MD FAHAD HOSSAIN
+</div>
+
+</div>
+</div>
+
+<button class="pdf" onclick="downloadPDF()">Download PDF</button>
+
+<script>
+
+let logoData="";
+
+function loadLogo(e){
+let reader=new FileReader();
+reader.onload=function(){
+logoData=reader.result;
+}
+reader.readAsDataURL(e.target.files[0]);
+}
+
+function generateCover(){
+
+document.getElementById("logo").src=logoData;
+
+document.getElementById("instType").innerText=
+document.getElementById("type").value;
+
+document.getElementById("instName").innerText=
+document.getElementById("inst").value;
+
+document.getElementById("studentName").innerText=
+document.getElementById("studentInput").value;
+
+document.getElementById("rollShow").innerText=
+document.getElementById("rollInput").value;
+
+document.getElementById("idShow").innerText=
+document.getElementById("idInput").value;
+
+document.getElementById("subShow").innerText=
+document.getElementById("subInput").value;
+
+cover.style.background=
+document.getElementById("bgcolor").value;
+
+cover.style.color=
+document.getElementById("txtcolor").value;
+
+/* BARCODE */
+let code=
+document.getElementById("studentInput").value+"-"+
+document.getElementById("idInput").value;
+
+JsBarcode("#barcode",code,{
+format:"CODE128",
+height:70,
+displayValue:false
+});
+}
+
+function downloadPDF(){
+
+html2pdf()
+.set({
+margin:0,
+filename:"AssignmentCover.pdf",
+html2canvas:{scale:2},
+jsPDF:{unit:'px',format:[794,1123]}
+})
+.from(document.querySelector(".wrapper"))
+.save();
+
+}
+
+</script>
+
+</body>
+</html>
